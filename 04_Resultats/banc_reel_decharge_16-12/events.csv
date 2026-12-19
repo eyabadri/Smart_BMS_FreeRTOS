@@ -1,0 +1,93 @@
+pc_time,t_s,type,message
+11:03:31,164.7,CMD,RESET envoye
+11:03:31,164.8,INFO,"#INFO,RESET,MODE=REAL,INA1=1,INA2=1"
+11:03:31,164.9,C1_CHARGE_ON,"cellule 1 : decharge demarre (cavalier J1 en place), V repos = nan V"
+11:03:31,164.9,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = nan V"
+11:06:33,346.6,RELAIS,Dashboard connecte au relais.
+11:06:56,369.6,ALERTE,Cellule 1 : saut de tension 3.209 -> 3.331 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:08:02,435.9,ALERTE,Cellule 1 : saut de tension 3.258 -> 3.360 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:09:37,531.1,ALERTE,Cellule 1 : saut de tension 3.340 -> 3.250 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:10:08,562.2,ALERTE,Cellule 1 : saut de tension 3.270 -> 3.360 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:10:41,594.6,ALERTE,Cellule 1 : saut de tension 3.258 -> 3.340 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:11:33,646.8,ALERTE,Cellule 1 : saut de tension 3.307 -> 3.164 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:11:40,654.5,INFO,"Cellule 1 : V = 3.149 V, fin de decharge proche (coupure a 3.00 V). Restez pres du banc."
+11:12:35,709.3,ALERTE,Cellule 1 : saut de tension 3.260 -> 3.171 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:12:41,715.5,INFO,"Cellule 1 : AVERTISSEMENT UV (V=3.059 V, I=-0.634 A, T=18.6 C)"
+11:12:42,715.7,C1_WARN,cellule 1 : avertissements = -
+11:17:40,1014.0,RELAIS,Dashboard connecte au relais.
+11:19:37,1131.5,ALERTE,Cellule 1 : saut de tension 3.254 -> 3.344 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:19:39,1133.4,DHT1_ERR,"DHT22 cellule 1 : 1 lecture(s) ratee(s) en 60 s (code 6, total 1) -> fils du capteur ?"
+11:19:51,1145.4,DHT1_ERR,"DHT22 cellule 1 : 2 lecture(s) ratee(s) en 60 s (code 2, total 2) -> fils du capteur ?"
+11:19:53,1147.4,DHT1_ERR,"DHT22 cellule 1 : 3 lecture(s) ratee(s) en 60 s (code 6, total 3) -> fils du capteur ?"
+11:20:10,1164.1,ALERTE,Cellule 1 : saut de tension 3.324 -> 3.072 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:20:10,1164.1,INFO,"Cellule 1 : AVERTISSEMENT UV (V=3.072 V, I=-0.642 A, T=19.1 C)"
+11:20:11,1164.6,DEFAUT,"Cellule 1 : DEFAUT UV (V=2.981 V, I=-0.645 A, T=19.1 C) -> RETIREZ LE CAVALIER J1"
+11:20:11,1164.6,RETIRER_J,">>> RETIREZ LE CAVALIER J1 <<< (defaut UV, I = -0.645 A)"
+11:20:12,1164.9,RETIRER_J,>>> PULL_J1 : RETIREZ LE CAVALIER J1 <<< (defaut UV)
+11:20:13,1165.1,C1_WARN,cellule 1 : avertissements = -
+11:20:16,1169.7,RETIRER_J,">>> RETIREZ LE CAVALIER J1 <<< (defaut UV, I = -0.645 A)"
+11:20:21,1174.8,RETIRER_J,">>> RETIREZ LE CAVALIER J1 <<< (defaut UV, I = -0.642 A)"
+11:20:22,1174.9,RETIRER_J,>>> PULL_J1 : RETIREZ LE CAVALIER J1 <<< (defaut UV)
+11:20:26,1179.9,RETIRER_J,">>> RETIREZ LE CAVALIER J1 <<< (defaut UV, I = -0.641 A)"
+11:20:31,1184.9,RETIRER_J,>>> PULL_J1 : RETIREZ LE CAVALIER J1 <<< (defaut UV)
+11:20:32,1185.0,RETIRER_J,">>> RETIREZ LE CAVALIER J1 <<< (defaut UV, I = -0.641 A)"
+11:20:36,1190.1,RETIRER_J,">>> RETIREZ LE CAVALIER J1 <<< (defaut UV, I = -0.641 A)"
+11:20:40,1192.0,TRAME_ILLISIBLE,"$DATA,1027200,3.2�#INFO,MODE=REAL,INA1=1,INA2=1"
+11:20:40,1192.1,C1_FAULT,cellule 1 : defauts = -
+11:20:53,1205.3,RELAIS,Dashboard connecte au relais.
+11:21:38,1249.5,INFO,"#INFO,RESET,MODE=REAL,INA1=1,INA2=1"
+11:21:42,1251.9,DEFAUT,La carte a REDEMARRE (pas de RESET envoye) : alimentation / USB ? Les protections et le SOC repartent de zero.
+11:21:43,1251.9,INFO,"#INFO,MODE=REAL,INA1=1,INA2=1"
+11:22:08,1277.7,CMD,RESET envoye
+11:22:08,1277.7,INFO,"#INFO,RESET,MODE=REAL,INA1=1,INA2=1"
+11:24:59,1448.7,INFO,"Cellule 1 : AVERTISSEMENT UV (V=3.099 V, I=-0.634 A, T=19.3 C)"
+11:24:59,1448.8,ALERTE,Cellule 1 : saut de tension 3.099 -> 3.191 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:25:00,1448.8,C1_WARN,cellule 1 : avertissements = -
+11:26:16,1525.7,INFO,"Cellule 1 : AVERTISSEMENT UV (V=3.088 V, I=-0.602 A, T=19.3 C)"
+11:26:16,1526.1,C1_WARN,cellule 1 : avertissements = -
+11:26:44,1553.7,C1_WARN,cellule 1 : avertissements = UV
+11:27:34,1603.6,C1_WARN,cellule 1 : avertissements = -
+11:27:44,1613.2,ALERTE,Cellule 1 : saut de tension 3.224 -> 3.304 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:27:44,1613.2,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:27:46,1616.1,ALERTE,"Cellule 1 : le courant est tombe a 0 SANS defaut -> cavalier J1 retire, fusible grille ou fil debranche ?"
+11:28:08,1637.9,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.936 V"
+11:28:09,1638.7,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:28:09,1639.0,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.936 V"
+11:28:10,1639.5,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:28:10,1639.6,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.936 V"
+11:28:12,1641.6,C2_RINT,cellule 2 : R interne apparente = 784 mOhm (cellule + fusible + fils jusqu'a Vin+)
+11:28:12,1641.6,ALERTE,Cellule 2 : R interne apparente 784 mOhm (> 300) -> contact du porte-fusible / fil Dupont ?
+11:28:14,1644.0,C1_CHARGE_ON,"cellule 1 : decharge demarre (cavalier J1 en place), V repos = 3.948 V"
+11:28:14,1644.1,ALERTE,"Cellule 1 : le courant est tombe a 0 SANS defaut -> cavalier J1 retire, fusible grille ou fil debranche ?"
+11:28:15,1644.2,C1_CHARGE_ON,"cellule 1 : decharge demarre (cavalier J1 en place), V repos = 3.948 V"
+11:28:17,1646.2,C1_RINT,cellule 1 : R interne apparente = 1070 mOhm (cellule + fusible + fils jusqu'a Vin+)
+11:28:17,1646.2,ALERTE,Cellule 1 : R interne apparente 1070 mOhm (> 300) -> contact du porte-fusible / fil Dupont ?
+11:28:33,1662.3,ALERTE,"Cellule 1 : le courant est tombe a 0 SANS defaut -> cavalier J1 retire, fusible grille ou fil debranche ?"
+11:28:37,1666.2,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:29:18,1707.2,C1_CHARGE_ON,"cellule 1 : decharge demarre (cavalier J1 en place), V repos = 3.956 V"
+11:29:20,1709.2,C1_RINT,cellule 1 : R interne apparente = 1093 mOhm (cellule + fusible + fils jusqu'a Vin+)
+11:29:20,1709.2,ALERTE,Cellule 1 : R interne apparente 1093 mOhm (> 300) -> contact du porte-fusible / fil Dupont ?
+11:29:23,1712.3,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.948 V"
+11:29:23,1712.4,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:29:23,1712.5,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.948 V"
+11:29:24,1713.1,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:29:25,1715.0,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.948 V"
+11:29:27,1717.0,C2_RINT,cellule 2 : R interne apparente = 780 mOhm (cellule + fusible + fils jusqu'a Vin+)
+11:29:27,1717.0,ALERTE,Cellule 2 : R interne apparente 780 mOhm (> 300) -> contact du porte-fusible / fil Dupont ?
+11:31:13,1822.2,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:31:13,1822.3,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.948 V"
+11:31:13,1822.6,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:31:15,1824.7,ALERTE,"Cellule 1 : le courant est tombe a 0 SANS defaut -> cavalier J1 retire, fusible grille ou fil debranche ?"
+11:35:39,2088.3,C1_CHARGE_ON,"cellule 1 : decharge demarre (cavalier J1 en place), V repos = 3.928 V"
+11:35:41,2090.3,C1_RINT,cellule 1 : R interne apparente = 1096 mOhm (cellule + fusible + fils jusqu'a Vin+)
+11:35:41,2090.3,ALERTE,Cellule 1 : R interne apparente 1096 mOhm (> 300) -> contact du porte-fusible / fil Dupont ?
+11:35:43,2092.5,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.972 V"
+11:35:43,2092.7,ALERTE,"Cellule 2 : le courant est tombe a 0 SANS defaut -> cavalier J2 retire, fusible grille ou fil debranche ?"
+11:35:43,2092.8,C2_CHARGE_ON,"cellule 2 : decharge demarre (cavalier J2 en place), V repos = 3.972 V"
+11:35:45,2094.8,C2_RINT,cellule 2 : R interne apparente = 781 mOhm (cellule + fusible + fils jusqu'a Vin+)
+11:35:45,2094.8,ALERTE,Cellule 2 : R interne apparente 781 mOhm (> 300) -> contact du porte-fusible / fil Dupont ?
+11:37:47,2216.8,ALERTE,Cellule 1 : saut de tension 3.152 -> 3.246 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:42:00,2469.4,ALERTE,Cellule 2 : saut de tension 3.494 -> 3.413 V a courant constant -> contact qui bouge (fil Vin+/GND STM32) ?
+11:42:03,2472.3,DHT2_ERR,"DHT22 cellule 2 : 1 lecture(s) ratee(s) en 60 s (code 6, total 1) -> fils du capteur ?"
+11:43:20,2549.7,INFO,"Cellule 1 : AVERTISSEMENT UV (V=3.099 V, I=-0.592 A, T=19.9 C)"
+11:43:20,2549.9,C1_WARN,cellule 1 : avertissements = -

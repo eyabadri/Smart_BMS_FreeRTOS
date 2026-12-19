@@ -1,0 +1,44 @@
+== L1 : table sigmoid_q sur les 256 logits ==
+    min -128 (logit -128), max 127 (logit 127), monotone=1, copie embarquee identique=1
+    table ecrite dans ../target/sigmoid_table_pc.h
+== L2 : entrees normalisees extremes finies ==
+    x= -1.0e+06 (x5) -> code -128  SOC 0.0000
+    x= -1.0e+03 (x5) -> code -128  SOC 0.0000
+    x= -5.0e+01 (x5) -> code -128  SOC 0.0000
+    x= -4.5e+00 (x5) -> code -124  SOC 0.0156
+    x=  0.0e+00 (x5) -> code   11  SOC 0.5430
+    x=  4.5e+00 (x5) -> code  127  SOC 0.9961
+    x=  5.0e+01 (x5) -> code  127  SOC 0.9961
+    x=  1.0e+03 (x5) -> code  127  SOC 0.9961
+    x=  1.0e+06 (x5) -> code  127  SOC 0.9961
+== L3 : 1 000 000 vecteurs aleatoires dans [-10, 10] ==
+== L4 : determinisme (meme entree -> meme sortie, 1000 appels) ==
+== L5 : soc_q == NULL accepte ==
+== L6 : NaN / Inf (INFORMATIF : comportement NON DEFINI en C) ==
+    x0=NaN                            -> code -119  SOC 0.0352   [PC seulement, peut differer sur ARM]
+    x0=+Inf                           -> code -119  SOC 0.0352   [PC seulement, peut differer sur ARM]
+    x0=-Inf                           -> code -119  SOC 0.0352   [PC seulement, peut differer sur ARM]
+    x0=3e9 (hors int32 apres /scale)  -> code -119  SOC 0.0352   [PC seulement, peut differer sur ARM]
+    -> (int32_t)rintf(NaN/Inf/hors plage) est un comportement non defini :
+       les entrees doivent etre validees AVANT feature_ring/fnn (probleme connu).
+== L7 : balayage physique au repos (I=0, T=25 C, 600 ech. constants) ==
+    INFORMATIF : SOC predit en fonction de la tension a vide
+    V=3.0 V -> SOC 0.020
+    V=3.1 V -> SOC 0.035
+    V=3.2 V -> SOC 0.055
+    V=3.3 V -> SOC 0.082
+    V=3.4 V -> SOC 0.145
+    V=3.5 V -> SOC 0.238
+    V=3.6 V -> SOC 0.387
+    V=3.7 V -> SOC 0.543
+    V=3.8 V -> SOC 0.629
+    V=3.9 V -> SOC 0.738
+    V=4.0 V -> SOC 0.863
+    V=4.1 V -> SOC 0.945
+    V=4.2 V -> SOC 0.996
+    SOC croissant avec V au repos : oui (attendu physiquement, non impose au modele)
+
+==============================================================
+ Cas limites FNN : 7 reussis, 0 echoues
+ Verdict : REUSSI
+==============================================================

@@ -1,0 +1,4 @@
+T1 sigmoide       : 256/256 identiques (ecart max 0)
+T2 vecteurs dores : 1200/1200 identiques (ecart max 0, 1er divergent -1)
+Litteraux float   : 1200/1200 identiques bit a bit a X_test_raw3.bin
+Verdict           : REUSSI

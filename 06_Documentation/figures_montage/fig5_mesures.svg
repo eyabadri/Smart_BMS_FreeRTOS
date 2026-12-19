@@ -1,0 +1,55 @@
+<svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#1d232b">Fig. 5 · Les 2 contrôles au multimètre</text>
+<!-- A : bip -->
+<rect x="20" y="50" width="560" height="530" rx="10" fill="#f8fafc" stroke="#cfd5dc"/>
+<text x="40" y="80" font-size="16" font-weight="bold" fill="#1d232b">A · Test court-circuit (SANS cellule, SANS USB)</text>
+<text x="40" y="104" font-size="13" fill="#5b6573">Position bip 🔊 · cordon noir COM, rouge VΩ</text>
+<g font-size="13" font-weight="bold" fill="#1d232b">
+<circle cx="120" cy="190" r="10" fill="#d62828"/><text x="70" y="170">+CELL 1</text>
+<circle cx="120" cy="330" r="10" fill="#444"/><text x="70" y="365">−CELL 1</text>
+<circle cx="440" cy="190" r="10" fill="#d62828"/><text x="400" y="170">+CELL 2</text>
+<circle cx="440" cy="330" r="10" fill="#444"/><text x="400" y="365">−CELL 2</text>
+</g>
+<g stroke-width="3" stroke-dasharray="7 5" fill="none" stroke="#d62828">
+<path d="M120,200 V320"/><path d="M440,200 V320"/><path d="M130,190 H430"/>
+</g>
+<g font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">
+<circle cx="120" cy="260" r="14" fill="#d62828"/><text x="120" y="265">1</text>
+<circle cx="440" cy="260" r="14" fill="#d62828"/><text x="440" y="265">2</text>
+<circle cx="280" cy="190" r="14" fill="#d62828"/><text x="280" y="195">3</text>
+</g>
+<rect x="40" y="400" width="520" height="90" rx="8" fill="#fff4f4" stroke="#d62828"/>
+<text x="56" y="428" font-size="14" font-weight="bold" fill="#d62828">1, 2, 3 : AUCUN BIP</text>
+<text x="56" y="452" font-size="13" fill="#1d232b">Un bip = court-circuit qui contourne le fusible.</text>
+<text x="56" y="474" font-size="13" fill="#1d232b">On s'arrête et on cherche le pont d'étain.</text>
+<text x="40" y="530" font-size="13" fill="#5b6573">(Fait le 11/12 : aucun bip ✓. À refaire après les nouvelles soudures.)</text>
+<!-- B : chute de tension -->
+<rect x="620" y="50" width="560" height="530" rx="10" fill="#f8fafc" stroke="#cfd5dc"/>
+<text x="640" y="80" font-size="16" font-weight="bold" fill="#1d232b">B · Chute de tension (J en place, courant ≈ 0,8 A)</text>
+<text x="640" y="104" font-size="13" fill="#5b6573">Position 20 V ⎓ · une pointe à chaque bout du tronçon</text>
+<g font-size="12" fill="#1d232b">
+<rect x="650" y="130" width="70" height="40" rx="8" fill="#2e7d32"/><text x="685" y="155" text-anchor="middle" fill="#fff">cell +</text>
+<rect x="790" y="130" width="70" height="40" rx="5" fill="#1b3a6b"/><text x="825" y="155" text-anchor="middle" fill="#fff">Vin+</text>
+<rect x="930" y="130" width="70" height="40" rx="5" fill="#1b3a6b"/><text x="965" y="155" text-anchor="middle" fill="#fff">Vin−</text>
+<rect x="1070" y="130" width="90" height="40" rx="4" fill="#f4f4f4" stroke="#999"/><text x="1115" y="155" text-anchor="middle">charge</text>
+</g>
+<path d="M720,150 H790 M860,150 H930 M1000,150 H1070" stroke="#d62828" stroke-width="4"/>
+<g font-size="12" text-anchor="middle">
+<path d="M690,180 Q755,230 820,180" stroke="#1d6fd6" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>
+<text x="755" y="240" fill="#1d6fd6" font-weight="bold">mesure 1</text>
+<path d="M965,180 Q1035,230 1105,180" stroke="#1d6fd6" stroke-width="2.5" fill="none" stroke-dasharray="6 4"/>
+<text x="1035" y="240" fill="#1d6fd6" font-weight="bold">mesure 2</text>
+</g>
+<rect x="640" y="270" width="520" height="150" rx="8" fill="#ffffff" stroke="#cfd5dc"/>
+<g font-size="13" fill="#1d232b">
+<text x="656" y="298" font-weight="bold">Tronçon</text><text x="900" y="298" font-weight="bold">11/12</text><text x="1010" y="298" font-weight="bold">Objectif</text>
+<text x="656" y="328">1 · cellule + → Vin+</text><text x="900" y="328" fill="#d62828" font-weight="bold">0,62 V ✗</text><text x="1010" y="328" fill="#2e9d4f" font-weight="bold">&lt; 0,1 V</text>
+<text x="656" y="358">2 · Vin− → charge</text><text x="900" y="358" fill="#d62828" font-weight="bold">0,50 V ✗</text><text x="1010" y="358" fill="#2e9d4f" font-weight="bold">&lt; 0,1 V</text>
+<text x="656" y="388">J1 (broche a → b)</text><text x="900" y="388" fill="#2e9d4f" font-weight="bold">5 mV ✓</text><text x="1010" y="388" fill="#2e9d4f" font-weight="bold">&lt; 0,05 V</text>
+</g>
+<text x="640" y="455" font-size="13" fill="#1d232b">En même temps, le script doit afficher :</text>
+<text x="640" y="480" font-size="13" fill="#1d232b">I ≈ −0,8 A · V/|I| ≈ 5,1 à 5,5 Ω · R interne &lt; 300 mOhm</text>
+<text x="640" y="515" font-size="13" fill="#5b6573">Retirer le capuchon J dès que les valeurs sont lues</text>
+<text x="640" y="535" font-size="13" fill="#5b6573">si un tronçon dépasse 0,1 V : il faut refaire ce contact.</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg viewBox="0 0 1200 430" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+<rect width="1200" height="430" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#1d232b">Fig. 3 · Refaire une liaison de puissance : avant / après</text>
+<text x="40" y="75" font-size="15" font-weight="bold" fill="#1d232b">① Côté plaque (fusible, charge, broche)</text>
+<text x="40" y="105" font-size="14" fill="#d62828" font-weight="bold">AVANT ✗</text>
+<rect x="60" y="230" width="200" height="14" fill="#b87333"/>
+<rect x="150" y="170" width="10" height="60" fill="#bbb"/>
+<rect x="140" y="140" width="30" height="40" rx="3" fill="#222"/>
+<path d="M155,140 C155,110 200,110 230,125" stroke="#d62828" stroke-width="5" fill="none"/>
+<text x="160" y="275" text-anchor="middle" font-size="12" fill="#5b6573">fil Dupont enfiché sur une broche :</text>
+<text x="160" y="292" text-anchor="middle" font-size="12" fill="#5b6573">contact faible, il bouge</text>
+<text x="330" y="105" font-size="14" fill="#2e9d4f" font-weight="bold">APRÈS ✓</text>
+<rect x="330" y="230" width="200" height="14" fill="#b87333"/>
+<rect x="420" y="190" width="10" height="40" fill="#bbb"/>
+<ellipse cx="425" cy="215" rx="17" ry="13" fill="#c0c0c0" stroke="#888"/>
+<path d="M425,205 C425,150 480,140 510,150" stroke="#d62828" stroke-width="5" fill="none"/>
+<text x="430" y="275" text-anchor="middle" font-size="12" fill="#5b6573">fil dénudé, enroulé sur la broche</text>
+<text x="430" y="292" text-anchor="middle" font-size="12" fill="#5b6573">ou la patte, puis SOUDÉ</text>
+<line x1="600" y1="60" x2="600" y2="310" stroke="#cfd5dc"/>
+<text x="640" y="75" font-size="15" font-weight="bold" fill="#1d232b">② Côté INA219 (bornier à vis Vin+ / Vin−)</text>
+<text x="640" y="105" font-size="14" fill="#d62828" font-weight="bold">AVANT ✗</text>
+<rect x="700" y="150" width="80" height="60" rx="4" fill="#2e9d4f"/>
+<circle cx="740" cy="165" r="9" fill="#ddd" stroke="#555"/><line x1="733" y1="165" x2="747" y2="165" stroke="#555" stroke-width="2"/>
+<rect x="650" y="185" width="50" height="14" rx="3" fill="#222"/>
+<path d="M650,192 H620" stroke="#d62828" stroke-width="5"/>
+<text x="740" y="250" text-anchor="middle" font-size="12" fill="#5b6573">broche Dupont sous la vis,</text>
+<text x="740" y="267" text-anchor="middle" font-size="12" fill="#5b6573">ou vis pas serrée</text>
+<text x="930" y="105" font-size="14" fill="#2e9d4f" font-weight="bold">APRÈS ✓</text>
+<rect x="990" y="150" width="80" height="60" rx="4" fill="#2e9d4f"/>
+<circle cx="1030" cy="165" r="9" fill="#ddd" stroke="#555"/><line x1="1023" y1="165" x2="1037" y2="165" stroke="#555" stroke-width="2"/>
+<rect x="945" y="188" width="60" height="8" rx="2" fill="#c0c0c0"/>
+<path d="M945,192 H905" stroke="#d62828" stroke-width="5"/>
+<text x="1030" y="250" text-anchor="middle" font-size="12" fill="#5b6573">fil dénudé 6 mm, étamé,</text>
+<text x="1030" y="267" text-anchor="middle" font-size="12" fill="#5b6573">enfoncé à fond, vis bien serrée</text>
+<rect x="20" y="320" width="1160" height="95" rx="8" fill="#f3f6f9" stroke="#cfd5dc"/>
+<text x="36" y="347" font-size="14" fill="#1d232b">③ Fusible : le sortir puis le remettre à fond ; les clips doivent le serrer fort (sinon, les resserrer avec une pince).</text>
+<text x="36" y="372" font-size="14" fill="#1d232b">④ Tirer doucement sur chaque fil : s'il bouge, on le refait.</text>
+<text x="36" y="397" font-size="14" fill="#1d232b">⑤ Ne jamais souder sur la cellule elle-même : on soude sur la plaque, la cellule reste dans son support.</text>
+</svg>

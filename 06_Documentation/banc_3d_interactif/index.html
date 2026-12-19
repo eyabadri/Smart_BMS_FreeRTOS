@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMS Bench 3D</title>
+<style>
+/* VOICE: a lab bench, calm and technical, readable at a glance
+   IDEA: the real prototype on a workbench, seen like a product render
+   PICTURE: the 3D scene fills the screen; panels float over it
+   COLOUR and TYPE: light grey studio, wire colours carry meaning; Inter
+   LAYOUT: canvas full screen, control panel left, info drawer right */
+:root{color-scheme:light dark;--bg:light-dark(#dfe3e8,#1b1f24);--panel:light-dark(rgba(255,255,255,.93),rgba(28,32,38,.93));
+--ink:light-dark(#1d232b,#e8ecf1);--mut:light-dark(#5b6573,#9aa5b3);--line:light-dark(#cfd5dc,#39414c);--acc:#0b5d63;--bad:#d62839;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif}
+#c{position:fixed;inset:0;display:block}
+.pane{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+#left{top:12px;left:12px;width:292px;max-height:calc(100% - 24px);overflow:auto;padding:12px}
+#right{top:12px;right:12px;width:330px;max-height:calc(100% - 24px);overflow:auto;padding:12px}
+h1{font-size:17px;margin:0 0 2px}h2{font-size:13px;margin:12px 0 6px;color:var(--mut);font-weight:600}
+.sub{color:var(--mut);font-size:12px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:light-dark(#fff,#262c34);color:var(--ink);border-radius:8px;padding:7px 10px;min-height:34px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.fault{background:var(--bad);color:#fff;border-color:var(--bad)}button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+label.chk{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+label.chk input{width:16px;height:16px}
+.sw{width:22px;height:6px;border-radius:3px;display:inline-block}
+input[type=range]{width:100%}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:4px 3px;text-align:left;vertical-align:top}
+ol{padding-left:18px;margin:0}ol li{padding:5px 6px;border-radius:6px;cursor:pointer;margin-bottom:2px}ol li:hover{background:light-dark(#eef2f5,#2a3038)}ol li.on{background:var(--acc);color:#fff}
+#banner{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;display:none;z-index:5}
+#tip{position:fixed;pointer-events:none;background:#111;color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;display:none;z-index:6}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font-size:15px}
+dl{margin:0}dt{color:var(--mut);font-size:12px;margin-top:6px}dd{margin:0}
+@media(max-width:760px){#left{width:auto;right:12px;max-height:38%}#right{top:auto;bottom:12px;left:12px;width:auto;max-height:34%}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="load">Loading the 3D bench…</div>
+<canvas id="c"></canvas>
+<div id="banner">Cell 1 ALARM (V &lt; 3.0 V) – remove jumper J1</div>
+<div id="tip"></div>
+<div id="left" class="pane">
+  <h1>2-Cell BMS Test Bench</h1>
+  <div class="sub">Final bench · both cells discharged at the same time · no transistor, no external pull-up · ENIT · drag to orbit, scroll to zoom</div>
+  <h2>Camera</h2>
+  <div class="row"><button data-cam="iso">Isometric</button><button data-cam="top">Top</button><button data-cam="front">Front</button><button data-cam="close">Breadboard</button><button data-cam="iso" id="reset">Reset view</button></div>
+  <h2>Layers</h2>
+  <div id="layers"></div>
+  <h2>Exploded view</h2>
+  <input type="range" id="explode" min="0" max="1" step="0.01" value="0" aria-label="Exploded view">
+  <h2>Protection (software alarm + manual cut)</h2>
+  <div class="row"><button id="fault" class="fault">Simulate alarm (Cell 1)</button><button id="pullj1">Remove jumper J1</button><button id="rearm" class="ok">Re-insert J1 / clear</button></div>
+</div>
+<div id="right" class="pane">
+  <div class="tabs"><button data-tab="info" class="on">Part</button><button data-tab="wires">Wiring list</button><button data-tab="steps">Build steps</button></div>
+  <div id="tab-info"><div class="sub">Click any part on the bench to see its role, specs and pins.</div><div id="info"></div></div>
+  <div id="tab-wires" hidden><table><thead><tr><th>Signal</th><th>From</th><th>To</th><th>Colour</th></tr></thead><tbody id="wtable"></tbody></table></div>
+  <div id="tab-steps" hidden><div class="sub">Click a step to highlight its parts; click it again to clear.</div><ol id="steps"></ol></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+// ============================ EDITABLE CONFIG =============================
+// Pin positions are local offsets (mm) from each part's centre, on its top face.
+const CONFIG = {
+  stm32: { PB6:[-30,29], PB7:[-27.5,29], GND_N:[40,29],
+           PA1:[-30,-29], PB0:[-20,-29], PA2:[-27.5,-29], PA3:[-25,-29], V5:[27.5,-29], V3V3:[35,-29], GND_S:[40,-29] },
+  ftdi:  { RXD:[-1.27,9], TXD:[1.27,9], GND:[-6.35,9], USB:[-20,0] },
+  ina:   { VCC:[-6.35,8], GND:[-3.81,8], SCL:[-1.27,8], SDA:[1.27,8], 'VIN+':[-3.5,-8], 'VIN-':[3.5,-8] },
+  ina219Addr: ['0x40','0x41'],
+  i2c: { SCL:'PB6', SDA:'PB7' }, uart: { TX:'PA2 → FTDI RXD', RX:'PA3 ← FTDI TXD' },
+  dht22: ['PA1','PB0']
+};
+const COL = { pwr:0xd62828, gnd:0x1a1a1a, scl:0xf2c811, sda:0x1f5fd6, v5:0xc2185b, ntc:0xf08a24, tx:0xf5f5f5, rx:0x8a8f96, v33:0xff7a1a, usb:0x2b2b2b };
+
+// ============================ SCENE SETUP ================================
+const state = { fault:false, j1open:false, step:-1, explode:0 };
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+scene.background = new THREE.Color(dark ? 0x1b1f24 : 0xdfe3e8);
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(-260, 520, 300); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left:-520, right:520, top:420, bottom:-420, near:50, far:1400 });
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: dark ? 0x23282f : 0xcfd4da, roughness:1 }));
+ground.rotation.x = -Math.PI/2; ground.position.y = -14; ground.receiveShadow = true; scene.add(ground);
+
+// ============================ HELPERS ====================================
+const mat = (c, r=0.6, m=0, extra={}) => new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:m, ...extra });
+function box(w,h,d,material,x=0,y=0,z=0,parent){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); m.position.set(x,y+h/2,z); m.castShadow=m.receiveShadow=true; parent&&parent.add(m); return m; }
+function cyl(r,h,material,x=0,y=0,z=0,parent,axis='y',seg=24){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),material); if(axis==='x')m.rotation.z=Math.PI/2; if(axis==='z')m.rotation.x=Math.PI/2; m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; parent&&parent.add(m); return m; }
+function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w;c.height=h; const g=c.getContext('2d'); draw(g,w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return {tex:t,canvas:c,ctx:g}; }
+const labels = [];
+function label(text, parent, x, y, z, size=7, bg='rgba(17,24,39,.85)'){
+  const {tex,canvas:c} = canvasTex(512,96,(g,w,h)=>{ g.font='600 46px Inter,Segoe UI,sans-serif'; const tw=Math.min(g.measureText(text).width+40,w);
+    g.fillStyle=bg; g.beginPath(); g.roundRect((w-tw)/2,8,tw,h-16,20); g.fill(); g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,h/2+2); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true }));
+  s.scale.set(size*512/96, size, 1); s.position.set(x,y,z); s.renderOrder = 10; parent.add(s); labels.push(s); return s;
+}
+function textPlate(text, w, h, bg, fg, font){ return canvasTex(512, Math.round(512*h/w), (g,W,H)=>{ g.fillStyle=bg; g.fillRect(0,0,W,H); g.fillStyle=fg; g.font=font; g.textAlign='center'; g.textBaseline='middle'; text.split('\n').forEach((t,i,a)=>g.fillText(t,W/2,H/2+(i-(a.length-1)/2)*H/a.length)); }).tex; }
+
+// Part registry: id -> {group, info, level, baseY}
+const parts = {}; const pickables = [];
+function part(id, x, y, z, level, info){
+  const g = new THREE.Group(); g.position.set(x,y,z); g.userData.part = id; scene.add(g);
+  parts[id] = { group:g, info, level, baseY:y }; return g;
+}
+function finishPart(id){ parts[id].group.traverse(o=>{ if(o.isMesh){ o.userData.part=id; pickables.push(o); } }); }
+const P = (id, lx, ly, lz) => () => parts[id].group.position.clone().add(new THREE.Vector3(lx, ly, lz));
+
+// ============================ COMPONENTS =================================
+function createBase(){
+  const g = part('base', 0, -14, 0, 0, { name:'Base board', pn:'Plywood 12 mm', role:'Carries the whole bench; keeps loads away from the cells.', specs:'560 × 360 mm', pins:'—' });
+  const woodTex = canvasTex(512,512,(c,w,h)=>{ c.fillStyle='#c79a63'; c.fillRect(0,0,w,h); for(let i=0;i<140;i++){ c.strokeStyle=`rgba(120,80,40,${0.08+Math.random()*0.12})`; c.lineWidth=1+Math.random()*2; c.beginPath(); const y=Math.random()*h; c.moveTo(0,y); c.bezierCurveTo(w*.3,y+Math.random()*20-10,w*.6,y+Math.random()*20-10,w,y+Math.random()*16-8); c.stroke(); } }).tex;
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(2,1.3);
+  box(560,14,360, mat(0xffffff,0.85,0,{map:woodTex}), 0,0,0, g);
+  const plate = box(150,1.5,24, mat(0xd4af37,0.35,0.8,{ map:textPlate('ENIT – 2-Cell BMS Test Bench',150,24,'#c9a646','#2b2204','600 34px Inter,Segoe UI,sans-serif') }), 0,14,160, g);
+  plate.material.map.flipY = true; finishPart('base');
+}
+function createBreadboard(id, cx, cz, cols, name){
+  const W = cols===63 ? 165 : 82, D = 55;
+  const g = part(id, cx, 0, cz, 0, { name, pn: cols===63 ? 'MB-102, 830 points' : 'Half-size, 400 points', role: cols===63 ? 'Main wiring: both INA219, load jumpers J1/J2, 3.3 V rail.' : 'Holds the FTDI USB-serial adapter.', specs:`${W} × ${D} × 9 mm, 2.54 mm pitch`, pins: cols===63 ? 'Back red rail = 3.3 V (both INA219 + both DHT22) · blue = GND' : 'Rails unused' });
+  box(W,9,D, mat(0xf4f4f0,0.75), 0,0,0, g);
+  box(W-6,0.4,3, mat(0xd9d9d2,0.8), 0,8.8,0, g);                       // centre gap
+  for(const [z,c] of [[-24.5,0xd62828],[-20,0x1f5fd6],[20,0x1f5fd6],[24.5,0xd62828]]) box(W-10,0.2,0.6, mat(c,0.6), 0,9,z, g);
+  const holes = []; const x0 = -(cols-1)*2.54/2;
+  for(let c=0;c<cols;c++) for(const z of [-12.7,-10.16,-7.62,-5.08,-2.54,2.54,5.08,7.62,10.16,12.7].map(v=>v-0.4)) holes.push([x0+c*2.54, z]);
+  for(let c=0;c<cols;c+=1) if(c%6!==5) for(const z of [-23.4,-21.1,21.1,23.4]) holes.push([x0+c*2.54, z]);
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1,0.3,1), mat(0x2b2b2b,0.9), holes.length);
+  const m4 = new THREE.Matrix4(); holes.forEach(([x,z],i)=>{ m4.makeTranslation(x,9.05,z); inst.setMatrixAt(i,m4); }); g.add(inst);
+  label(name, g, 0, 22, -D/2-6, 6); finishPart(id); return g;
+}
+function createSTM32(){
+  const g = part('stm32', -190, 0, -60, 1, { name:'STM32F411 Discovery', pn:'STM32F411E-DISCO (STM32F411VET6)', role:'Runs FreeRTOS: samples both cells at 10 Hz, INT8 SOC network, software protection (alarm on red LED LD5 + UART), telemetry.', specs:'Cortex-M4F @ 84 MHz, 512 KB Flash, 128 KB RAM, ST-LINK/V2 on board', pins:'PB6 SCL · PB7 SDA (internal pull-ups, GPIO_PULLUP, 100 kHz) · PA1/PB0 DHT22 data (single-wire, internal pull-up) · PA2 TX → FTDI · PA3 RX ← FTDI · 5V · 3V3 · GND · LD5 = alarm' });
+  for(const [x,z] of [[-44,-29],[44,-29],[-44,29],[44,29]]) cyl(2.5,8,mat(0xc0c0c0,0.3,0.9),x,4,z,g);
+  box(97,1.6,66, mat(0x1d6b3a,0.55), 0,8,0, g);
+  box(26,1,22, mat(0x16582f,0.6), -32,9.6,0, g);                                     // ST-LINK area
+  box(7,3,5, mat(0x111111,0.5), -32,9.6,0, g);
+  box(7,3,8, mat(0xb8b8b8,0.3,0.9), -46,9.6,10, g);                                  // mini-USB (ST-LINK)
+  box(6,2.5,7, mat(0xb8b8b8,0.3,0.9), 46,9.6,-12, g);                                // micro-USB OTG
+  box(14,1.4,14, mat(0x111111,0.4), 8,9.6,0, g);                                      // MCU
+  for(const [x,c] of [[22,0x1f5fd6],[30,0x111111]]){ box(6,2,6,mat(0x444444,0.6),x,9.6,-18,g); cyl(1.8,1.6,mat(c,0.5),x,12.3,-18,g); }
+  label('USER', g, 22, 20, -18, 4.5); label('RESET', g, 30, 26, -18, 4.5);
+  for(const zr of [29,-29]) for(let i=0;i<25;i++) for(const dz of [-1.27,1.27]) box(0.64,8,0.64, mat(0xd4af37,0.3,0.9), -30.5+i*2.54,9.6,zr+dz, g);
+  for(const zr of [29,-29]) box(64,2.5,5.1, mat(0x111111,0.7), 0,9.6,zr, g);
+  for(const [x,c] of [[-20,0x23a55a],[-14,0xf08a24],[-8,0xd62828],[-2,0x1f5fd6]]){ const l = box(2,1,1.4, mat(c,0.4,0,{emissive:c,emissiveIntensity:c===0xd62828?0.05:0.6}), x,9.6,-22,g);
+    if(c===0xd62828){ l.userData.keepEmissive = true; g.userData.ld5 = l; } }
+  label('LD5 alarm', g, -8, 20, -30, 4);
+  for(const k of Object.keys(CONFIG.stm32)) if(!k.startsWith('GND_')) label(k==='V3V3'?'3V3':k==='V5'?'5V':k, g, CONFIG.stm32[k][0], 26, CONFIG.stm32[k][1]+(CONFIG.stm32[k][1]>0?7:-7), 4);
+  label('STM32F411 Discovery', g, 0, 38, 0, 7); finishPart('stm32');
+}
+function createFTDI(){
+  const g = part('ftdi', -20, 9, -150, 2, { name:'FTDI USB-serial adapter', pn:'FT232RL USB-UART breakout (3.3 V logic)', role:'Carries the STM32 UART frames ($DATA, $STAT, #ALARM) to the laptop over USB as a virtual COM port, and RESET/CLEAR back. Uses PA2 and PA3.', specs:'COM9 · 115 200 baud 8N1 · jumper set to 3.3 V', pins:'RXD ← PA2 (TX) · TXD → PA3 (RX) · GND common · mini-USB → laptop' });
+  box(36,1.6,20, mat(0xb3261e,0.6), 0,0,0, g);
+  for(let i=0;i<6;i++) box(0.64,4,0.64, mat(0xd4af37,0.3,0.9), -6.35+i*2.54,1.6,9, g);
+  box(9,1.2,9, mat(0x1a1a1a,0.6), 4,1.6,-1, g);
+  box(8,4,8, mat(0xb8b8b8,0.3,0.9), -20,1.6,0, g);
+  for(const [x,c] of [[10,0xef4444],[13,0x22c55e]]) box(1.6,0.8,1.2, mat(c,0.4,0,{emissive:c,emissiveIntensity:0.8}), x,1.6,-6, g);
+  label('FTDI USB-UART (COM9)', g, 0, 20, 0, 6); finishPart('ftdi');
+}
+function createINA219(i){
+  const id = 'ina'+(i+1), x = i===0 ? -55 : -20;
+  const g = part(id, x, 9, -60, 2, { name:`INA219 #${i+1} (Cell ${i+1})`, pn:'INA219 breakout, 0.1 Ω shunt', role:`High-side current and voltage of Cell ${i+1}. Firmware uses V_cell = V_bus + V_shunt and I_model = −I_ina (discharge < 0). Module's own 10 kΩ SDA/SCL resistors (if fitted) + STM32 internal pull-ups.`, specs:`I2C ${CONFIG.ina219Addr[i]} · PGA /8 (±320 mV → ±3.2 A) · 12-bit`, pins:'VCC 3.3 V · GND · SCL · SDA · VIN+ (from fuse) · VIN− (to load)' });
+  for(let k=0;k<6;k++) box(0.64,4,0.64,mat(0xd4af37,0.3,0.9),-6.35+k*2.54,0,8,g);
+  box(25,1.6,22, mat(0x1e63c4,0.55), 0,4,0, g);
+  box(5,1.2,4, mat(0x111111,0.5), 0,5.6,0, g);
+  box(6,0.8,3, mat(0xc0c0c0,0.3,0.8), 6,5.6,2, g);                                   // shunt R100
+  box(10,6,6, mat(0x1f8a3c,0.5), 0,5.6,-8, g);                                       // screw terminal
+  for(const xx of [-2.5,2.5]) cyl(1.3,1,mat(0xc0c0c0,0.3,0.9),xx,12.1,-8,g);
+  box(1.5,0.3,1.2, mat(0xd4af37,0.3,0.9), -9,5.6,-3, g); box(1.5,0.3,1.2, mat(0xd4af37,0.3,0.9), -7,5.6,-3, g);
+  if(i===1) box(3.6,0.5,1.4, mat(0xc8c8c8,0.2,0.9), -8,5.9,-3, g);                     // A0 solder bridge
+  label(`INA219 ${CONFIG.ina219Addr[i]}${i===1?' (A0 bridged)':''}`, g, 0, 22, 0, 5.5); finishPart(id);
+}
+function createJumper(i){
+  const id = 'j'+(i+1), x = i===0 ? 22 : 42;
+  const g = part(id, x, 9, -48, 2, { name:`Jumper J${i+1} (Cell ${i+1} manual load switch)`, pn:'2-pin header 2.54 mm + jumper cap (or a Dupont wire)', role:`Closes Cell ${i+1}'s discharge loop. No transistor: when the firmware raises the alarm (V < 3.0 V, I > 1.5 A or T > 45 °C), the operator pulls this jumper.`, specs:'Rated ≥ 1 A (use a short 22 AWG Dupont wire if the cap is too weak)', pins:'pin 1 ← 5 Ω load (2 × 10 Ω //) · pin 2 → star GND' });
+  for(const xx of [-1.27,1.27]) box(0.64,9,0.64, mat(0xd4af37,0.3,0.9), xx,0,0, g);
+  box(5.1,2.5,2.5, mat(0x111111,0.6), 0,1.5,0, g);
+  const cap = box(5.6,6,2.8, mat(0x1d1d1d,0.5), 0,5,0, g); g.userData.cap = cap; g.userData.capY = cap.position.y;
+  label(`J${i+1}`, g, 0, 20, 0, 5); finishPart(id);
+}
+function createAxialResistor(id, x, z, bands, name, info, level=2){
+  const g = part(id, x, 9, z, level, { name, ...info });
+  const body = cyl(1.2,6,mat(0xd9c39a,0.6),0,4,0,g,'x');
+  bands.forEach((c,k)=>cyl(1.25,0.6,mat(c,0.5),-2+k*1.3,4,0,g,'x'));
+  for(const s of [-1,1]){ box(4.5,0.5,0.5,mat(0xd8d8d8,0.3,0.9),s*5.2,3.8,0,g); box(0.5,4,0.5,mat(0xd8d8d8,0.3,0.9),s*7.5,0,0,g); }
+  finishPart(id); void body; return g;
+}
+function createCap(id, x, z){
+  const g = part(id, x, 9, z, 2, { name:'100 nF decoupling capacitor', pn:'Ceramic, 50 V', role:'Local decoupling of the 3.3 V rail next to the INA219 modules.', specs:'100 nF X7R', pins:'3.3 V rail ↔ GND rail' });
+  const d = cyl(2.5,1.2,mat(0xf2c811,0.5),0,7,0,g,'z'); void d;
+  for(const s of [-1,1]) box(0.5,6,0.5,mat(0xd8d8d8,0.3,0.9),s*1.3,0,0,g);
+  finishPart(id);
+}
+function createDHT22(i){
+  const id = 'dht'+(i+1), cz = i===0 ? 45 : 95;
+  const g = part(id, -120, 28, cz, 1.6, { name:`DHT22 temperature sensor ${i+1}`, pn:'DHT22 / AM2302 (4-pin)', role:`Cell ${i+1} temperature, sensor placed against the cell. Digital single-wire output: no ADC, no external resistor (STM32 internal pull-up). Read every 2 s; if no valid reading for 0.5 s the firmware raises the TEMP fault.`, specs:'−40…80 °C, ±0.5 °C, 0.1 °C resolution · 3.3 V supply', pins:`VCC ← 3.3 V · DATA → ${CONFIG.dht22[i]} · NC · GND → GND` });
+  box(15,7.7,25, mat(0xf2f2f2,0.6), 0,0,0, g);
+  for(let r=0;r<5;r++) for(let c=0;c<3;c++) box(2.6,0.4,2.6, mat(0x9aa3ad,0.7), -3.5+c*3.5,7.7,-8+r*3.6, g);
+  for(const xx of [-3.81,-1.27,1.27,3.81]) box(0.5,0.5,6, mat(0xd8d8d8,0.3,0.9), xx,1,-15, g);
+  label(`DHT22 ${i+1}`, g, 0, 16, -4, 4); finishPart(id);
+}
+function createCharger(){
+  const g = part('charger', 215, 0, -120, 1, { name:'External 18650 charger (not wired)', pn:'Simple USB 1–2 slot Li-ion charger (CC/CV 4.2 V)', role:'Cells are charged OFF the bench, one at a time, then moved to the holders. The bench circuit only discharges.', specs:'Stop charging when the indicator turns green (~4.2 V). Never leave unattended. Do not charge a cell below 2.5 V.', pins:'None – not connected to the bench' });
+  box(84,16,44, mat(0xe9edf1,0.5), 0,0,0, g);
+  for(const z of [-10,10]) box(70,4,15, mat(0x2b2f36,0.6), 0,14,z, g);
+  for(const [x,c] of [[-30,0x22c55e],[-24,0xef4444]]) box(2.5,1,2.5, mat(c,0.4,0,{emissive:c,emissiveIntensity:0.8}), x,16,-20, g);
+  label('Charger (off-circuit)', g, 0, 32, 0, 6); finishPart('charger');
+}
+function createCell(i){
+  const id = 'cell'+(i+1), cz = i===0 ? 45 : 95;
+  const g = part(id, -120, 0, cz, 1.4, { name:`Cell ${i+1} (${i===0?'green':'blue'} 18650)`, pn:'Commercial 18650 Li-ion (not a Panasonic NCR18650PF) in its own 1×18650 holder', role:`Device under test. Discharged into its 5 Ω load (2 × 10 Ω in parallel) through fuse, INA219 and jumper J${i+1}, at the same time as the other cell. Real capacity measured by Coulomb counting; FNN SOC compared, not validated (model trained on NCR18650PF).`, specs: i===1 ? 'Labelled "10800 mAh": almost certainly false · use 3.0–4.2 V only' : '3.6–3.7 V nominal · use 3.0–4.2 V only', pins:'+ (red) → 3 A fuse · − (black) → star ground' });
+  box(77,10,21, mat(0x151515,0.6), 0,0,0, g);
+  box(2,16,21, mat(0x151515,0.6), -38,0,0, g); box(2,16,21, mat(0x151515,0.6), 38,0,0, g);
+  const wrap = i===1 ? textPlate('18650  Li-ion',260,64,'#1f6fd1','#ffffff','700 30px Inter,Segoe UI,sans-serif') : textPlate('18650  Li-ion',260,64,'#9ccc3a','#1d2a07','700 30px Inter,Segoe UI,sans-serif');
+  const cell = cyl(9,65,mat(0xffffff,0.35,0.1,{map:wrap}),0,19,0,g,'x');
+  cyl(3.5,1.5,mat(0xc8ccd2,0.25,0.95),33.2,19,0,g,'x');
+  for(const s of [-1,1]){ const sp = new THREE.Mesh(new THREE.TorusGeometry(3,0.6,8,16), mat(0xc8ccd2,0.3,0.9)); sp.rotation.y=Math.PI/2; sp.position.set(s*36,19,0); g.add(sp); }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(2.2,16,12), mat(0x22c55e,0.3,0,{emissive:0x22c55e,emissiveIntensity:1.4})); led.position.set(-44,5,0); g.add(led); g.userData.led = led;
+  label('+', g, 30, 34, 0, 7, 'rgba(214,40,40,.9)'); label('−', g, -30, 34, 0, 7, 'rgba(26,26,26,.9)');
+  label(`Cell ${i+1}`, g, 0, 42, 0, 7); finishPart(id); void cell;
+}
+function createLoad(i){
+  const id = 'load'+(i+1), cz = i===0 ? 50 : 105;
+  const g = part(id, 130, 0, cz, 1, { name:`Load ${i+1}: 2 × 10 Ω 5 W in parallel`, pn:'2 × 10 Ω 5 W cement (ceramic) resistors, wired in parallel = 5 Ω, 10 W', role:`Discharge load of Cell ${i+1}. Measured on the bench (16/12): V/|I| = ${i===0?'5.26':'5.55'} Ω, ≈ 0.64 A. Total ≈ 3.5 W max, i.e. ≈ 1.8 W per resistor (5 W rating, ×2.8 margin). Gets hot (60–100 °C): kept far from the cells on standoffs.`, specs:'R1 // R2 = 10 × 10 / (10 + 10) = 5 Ω · 10 W total · each 48 × 10 × 10 mm', pins:`both left ends joined ← INA219 VIN− · both right ends joined → jumper J${i+1}` });
+  for(const z of [-7,7]){
+    for(const x of [-18,18]) cyl(2.5,10,mat(0xc0c0c0,0.3,0.9),x,5,z,g);
+    box(48,10,10, mat(0xeae4d6,0.8), 0,10,z, g);
+    box(30,0.3,6, mat(0x3a3a3a,0.6,0,{map:textPlate('5W 10RJ',30,6,'#eae4d6','#333','700 60px Inter,Segoe UI,sans-serif')}), 0,20,z, g);
+    for(const s of [-1,1]) box(4,1,2, mat(0xd8d8d8,0.3,0.9), s*26,14,z, g);
+  }
+  for(const s of [-1,1]) box(2,1.2,18, mat(0xd8d8d8,0.3,0.9), s*29,14,0, g);   // parallel bus bars
+  label(`Load ${i+1} · 2 × 10 Ω // = 5 Ω`, g, 0, 34, 0, 5.5); finishPart(id);
+}
+function createFuse(i){
+  const id = 'fuse'+(i+1), cz = i===0 ? 28 : 78;
+  const g = part(id, -50, 0, cz, 1, { name:`Inline fuse ${i+1}`, pn:'Inline 5×20 mm holder, 3 A fast fuse', role:`Last-resort short-circuit protection on Cell ${i+1}'s positive lead (firmware cannot act that fast).`, specs:'3 A fast-blow', pins:'Cell+ → fuse → INA219 VIN+' });
+  cyl(4,22,mat(0x111111,0.5),0,8,0,g,'x'); cyl(4.4,6,mat(0x111111,0.4),-9,8,0,g,'x');
+  label(`3 A fuse ${i+1}`, g, 0, 22, 0, 4.5); finishPart(id);
+}
+function createStar(){
+  const g = part('star', -80, 9, -60, 0.5, { name:'Star ground point', pn:'Single GND node on the blue rail', role:'All return currents (cells, load jumpers, logic) meet here. Mandatory: the INA219 bus voltage (VIN− vs GND) is referenced to this GND.', specs:'Heavy 18 AWG to cell negatives', pins:'Cell 1−, Cell 2−, J1, J2, STM32 GND, FTDI GND, GND rails' });
+  const s = new THREE.Mesh(new THREE.OctahedronGeometry(3), mat(0xffd400,0.3,0.3,{emissive:0xffb000,emissiveIntensity:0.8})); s.position.y = 6; g.add(s); g.userData.spin = s;
+  label('★ star GND', g, 0, 18, 0, 5); finishPart('star');
+}
+function createLaptop(){
+  const g = part('laptop', 420, -14, -10, 0, { name:'Laptop – Python dashboard', pn:'Tkinter + Matplotlib, "Volta" assistant', role:'Plots V, I, T and SOC live, compares FNN with Coulomb counting, CLEAR/RESET buttons, logs CSV.', specs:'decharge_logger.py reads COM9, logs everything and relays to the dashboard on 127.0.0.1:5001', pins:'USB → ST-LINK (flash/debug) · USB ← FTDI (COM9)' });
+  box(320,12,220, mat(0x3a3f47,0.45,0.4), 0,0,0, g);
+  box(280,0.6,110, mat(0x22262c,0.8), 0,12,-25, g);
+  for(let r=0;r<5;r++) for(let c=0;c<14;c++) box(16,1,16, mat(0x15181c,0.7), -117+c*18,12.4,-70+r*19, g);
+  box(90,0.4,55, mat(0x2a2f36,0.5), 0,12,65, g);
+  const hinge = new THREE.Group(); hinge.position.set(0,12,-110); hinge.rotation.x = -0.26; g.add(hinge);
+  box(320,210,8, mat(0x3a3f47,0.45,0.4), 0,0,-4, hinge);
+  const dash = canvasTex(1024,640,()=>{}); g.userData.dash = dash;
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(300,188), new THREE.MeshBasicMaterial({ map:dash.tex }));
+  scr.position.set(0,105,0.2); hinge.add(scr);
+  label('Dashboard (laptop)', g, 0, 250, -120, 8); finishPart('laptop');
+}
+const series = { v:[], i:[], t:[], s:[] }; let simT = 0;
+function drawDashboard(){
+  const d = parts.laptop.group.userData.dash, c = d.ctx, W = 1024, H = 640;
+  c.fillStyle = '#0b1120'; c.fillRect(0,0,W,H);
+  c.fillStyle = '#e2e8f0'; c.font = '600 30px Inter,Segoe UI,sans-serif'; c.fillText('SMART BMS · 2 cells · 10 Hz', 28, 46);
+  c.fillStyle = state.j1open ? '#f59e0b' : state.fault ? '#f43f5e' : '#10b981'; c.fillRect(W-260,20,232,36);
+  c.fillStyle = '#fff'; c.font = '600 20px Inter,Segoe UI,sans-serif'; c.fillText(state.j1open ? 'C1 J1 REMOVED – IDLE' : state.fault ? 'C1 ALARM – PULL J1' : 'SYSTEM NORMAL', W-246, 45);
+  const panels = [['Voltage (V)','v',3.0,4.25,'#38bdf8'],['Current (A)','i',-1.2,0.1,'#f59e0b'],['Temperature (°C)','t',24,32,'#f43f5e'],['SOC (%)','s',0,100,'#10b981']];
+  panels.forEach(([name,k,lo,hi,col],n)=>{ const x0=28+(n%2)*492, y0=80+Math.floor(n/2)*276, w=468, h=250;
+    c.fillStyle='#121d33'; c.fillRect(x0,y0,w,h); c.fillStyle='#94a3b8'; c.font='500 22px Inter,Segoe UI,sans-serif'; c.fillText(name,x0+14,y0+30);
+    c.strokeStyle='#253552'; c.lineWidth=1; for(let gy=1;gy<4;gy++){ c.beginPath(); c.moveTo(x0+10,y0+40+gy*48); c.lineTo(x0+w-10,y0+40+gy*48); c.stroke(); }
+    for(const [cell,dash] of [[0,[]],[1,[10,8]]]){ const arr=series[k]; c.setLineDash(dash); c.strokeStyle=cell?'#38bdf8':'#34d399'; c.lineWidth=3; c.beginPath();
+      arr.forEach((p,j)=>{ const px=x0+12+j*(w-24)/119, py=y0+h-14-(p[cell]-lo)/(hi-lo)*(h-60); j?c.lineTo(px,py):c.moveTo(px,py); }); c.stroke(); }
+    c.setLineDash([]); });
+  d.tex.needsUpdate = true;
+}
+function stepSeries(){
+  simT += 0.5;
+  const i1 = state.j1open ? 0 : -(0.74+0.03*Math.sin(simT*0.7)), i2 = -(0.73+0.03*Math.cos(simT*0.6));
+  const last = series.s.length ? series.s[series.s.length-1] : [92,88];
+  const s1 = last[0] + i1*0.02, s2 = last[1] + i2*0.02;
+  const push = (k,a,b)=>{ series[k].push([a,b]); if(series[k].length>120) series[k].shift(); };
+  push('v', 3.2+0.0095*s1 + i1*0.1, 3.2+0.0095*s2 + i2*0.1); push('i', i1, i2);
+  push('t', 26+(state.j1open?0:2)+0.3*Math.sin(simT*0.2), 28+0.3*Math.cos(simT*0.25)); push('s', s1, s2);
+}
+
+// ============================ WIRES ======================================
+const wires = []; const wireGroup = new THREE.Group(); scene.add(wireGroup);
+function createWire(id, signal, fromName, toName, a, b, color, layer, lift=18, radius=0.9, colorName=''){
+  const w = { id, signal, fromName, toName, a, b, color, layer, lift, radius, colorName, mesh:null, curve:null, cell:0 };
+  w.material = mat(color, 0.45, 0.05); wires.push(w); buildWire(w); return w;
+}
+function buildWire(w){
+  const A = w.a(), B = w.b(), mid = A.clone().lerp(B,0.5);
+  const d = A.distanceTo(B), h = Math.max(w.lift, Math.min(d*0.18, 45));
+  const pts = [A, A.clone().add(new THREE.Vector3(0,h*0.55,0)), mid.clone().add(new THREE.Vector3(0,h,0)), B.clone().add(new THREE.Vector3(0,h*0.55,0)), B];
+  w.curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const geo = new THREE.TubeGeometry(w.curve, 64, w.radius, 8, false);
+  if(w.mesh){ w.mesh.geometry.dispose(); w.mesh.geometry = geo; }
+  else { w.mesh = new THREE.Mesh(geo, w.material); w.mesh.castShadow = true; w.mesh.userData.wire = w; wireGroup.add(w.mesh); }
+}
+function createWires(){
+  const S = CONFIG.stm32, top = 10.5, pin = (k)=>P('stm32', S[k][0], top, S[k][1]);
+  const inaPin = (i,k,y=13)=>P('ina'+(i+1), CONFIG.ina[k][0], k.startsWith('VIN')?y:6, CONFIG.ina[k][1]);
+  for(let i=0;i<2;i++){
+    const n = i+1, cell = 'cell'+n;
+    const pw = (id, sig, f, t, a, b, col, cn) => { const w = createWire(id, sig, f, t, a, b, col, 'power', 14, col===COL.gnd?1.4:1.3, cn); w.cell = n; return w; };
+    pw(`p${n}a`, `Cell ${n} +`, `Cell ${n} +`, `Fuse ${n}`, P(cell,38,19,0), P('fuse'+n,-12,8,0), COL.pwr, 'Red 18 AWG');
+    pw(`p${n}b`, `Cell ${n} +`, `Fuse ${n}`, `INA219 #${n} VIN+`, P('fuse'+n,12,8,0), inaPin(i,'VIN+'), COL.pwr, 'Red 18 AWG');
+    pw(`p${n}c`, `Cell ${n} load`, `INA219 #${n} VIN−`, `Load ${n}`, inaPin(i,'VIN-'), P('load'+n,-30,14,0), COL.pwr, 'Red 18 AWG');
+    pw(`p${n}d`, `Cell ${n} load`, `Load ${n}`, `Jumper J${n} pin 1`, P('load'+n,30,14,0), P('j'+n,-1.27,1,0), COL.pwr, 'Red 18 AWG');
+    pw(`p${n}e`, 'GND return', `Jumper J${n} pin 2`, 'Star GND', P('j'+n,1.27,1,0), P('star',0,1,0), COL.gnd, 'Black 18 AWG');
+    pw(`p${n}f`, 'GND return', `Cell ${n} −`, 'Star GND', P(cell,-38,19,0), P('star',0,1,0), COL.gnd, 'Black 18 AWG');
+    createWire(`t${n}a`, `DHT22 ${n} supply`, '3.3 V rail (back)', `DHT22 ${n} VCC`, P('bbA', -60+i*8, 9.5, -24.5), P('dht'+n,-3.81,1,-18), COL.v33, 'ntc', 18, 0.7, 'Orange 26 AWG');
+    createWire(`t${n}b`, `DHT22 ${n} data`, `DHT22 ${n} DATA`, `STM32 ${CONFIG.dht22[i]}`, P('dht'+n,-1.27,1,-18), pin(i?'PB0':'PA1'), i?0x1f6fd1:0x22c55e, 'ntc', 22, 0.7, i?'Blue 26 AWG':'Green 26 AWG');
+    createWire(`t${n}c`, 'GND', `DHT22 ${n} GND`, 'GND rail (back)', P('dht'+n,3.81,1,-18), P('bbA', -56+i*8, 9.5, -20), COL.gnd, 'ntc', 16, 0.7, 'Black 26 AWG');
+    createWire(`i${n}a`, 'I2C SCL', 'STM32 PB6', `INA219 #${n} SCL`, pin('PB6'), inaPin(i,'SCL'), COL.scl, 'i2c', 14+i*6, 0.7, 'Yellow 24 AWG');
+    createWire(`i${n}b`, 'I2C SDA', 'STM32 PB7', `INA219 #${n} SDA`, pin('PB7'), inaPin(i,'SDA'), COL.sda, 'i2c', 16+i*6, 0.7, 'Blue 24 AWG');
+    createWire(`v${n}a`, '3.3 V', '3.3 V rail', `INA219 #${n} VCC`, P('bbA', -40+i*35, 9.5, -24.5), inaPin(i,'VCC'), COL.v33, 'power', 8, 0.6, 'Orange 24 AWG');
+    createWire(`v${n}b`, 'GND', 'GND rail', `INA219 #${n} GND`, P('bbA', -38+i*35, 9.5, -20), inaPin(i,'GND'), COL.gnd, 'power', 8, 0.6, 'Black 24 AWG');
+  }
+  createWire('r33', '3.3 V', 'STM32 3V3', '3.3 V rail (back)', pin('V3V3'), P('bbA',-78,9.5,-24.5), COL.v33, 'power', 22, 0.9, 'Orange 22 AWG');
+  createWire('rgnd', 'GND', 'STM32 GND', 'Star GND', pin('GND_S'), P('star',0,1,0), COL.gnd, 'power', 14, 1.0, 'Black 22 AWG');
+  createWire('rgnd2', 'GND', 'GND rail (front)', 'Star GND', P('bbA',-76,9.5,20), P('star',0,1,0), COL.gnd, 'power', 8, 0.8, 'Black 22 AWG');
+  createWire('rgnd3', 'GND', 'GND rail (back)', 'Star GND', P('bbA',-74,9.5,-20), P('star',0,1,0), COL.gnd, 'power', 8, 0.8, 'Black 22 AWG');
+  createWire('u1', 'UART TX', 'STM32 PA2 (TX)', 'FTDI RXD', pin('PA2'), P('ftdi', CONFIG.ftdi.RXD[0], 4, CONFIG.ftdi.RXD[1]), COL.tx, 'uart', 20, 0.75, 'White 24 AWG');
+  createWire('u2', 'UART RX', 'FTDI TXD', 'STM32 PA3 (RX)', P('ftdi', CONFIG.ftdi.TXD[0], 4, CONFIG.ftdi.TXD[1]), pin('PA3'), COL.rx, 'uart', 24, 0.75, 'Grey 24 AWG');
+  createWire('u3', 'GND', 'FTDI GND', 'Star GND', P('ftdi', CONFIG.ftdi.GND[0], 4, CONFIG.ftdi.GND[1]), P('star',0,1,0), COL.gnd, 'uart', 12, 0.75, 'Black 24 AWG');
+  createWire('usb1', 'USB (ST-LINK)', 'STM32 mini-USB', 'Laptop USB', P('stm32',-50,11,10), P('laptop',-160,6,-40), COL.usb, 'laptop', 40, 2.2, 'Black USB cable');
+  createWire('usb2', 'USB serial (COM9)', 'FTDI mini-USB', 'Laptop USB', P('ftdi',-24,4,0), P('laptop',-160,6,-70), COL.usb, 'laptop', 40, 2.2, 'Black USB cable');
+}
+function rebuildWires(){ wires.forEach(buildWire); }
+
+// ============================ CURRENT FLOW ===============================
+const flow = []; const flowMat = new THREE.MeshBasicMaterial({ color:0xffe066 });
+function createFlow(){ wires.filter(w=>w.layer==='power' && w.cell).forEach(w=>{ for(let k=0;k<3;k++){ const s=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),flowMat); s.userData={w,t:k/3}; scene.add(s); flow.push(s); } }); }
+
+// ============================ BUILD SCENE =================================
+createBase();
+createBreadboard('bbA', -10, -60, 63, 'Breadboard A');
+createBreadboard('bbB', -20, -150, 30, 'Breadboard B');
+createSTM32(); createFTDI(); createINA219(0); createINA219(1); createJumper(0); createJumper(1);
+createCell(0); createCell(1); createDHT22(0); createDHT22(1); createLoad(0); createLoad(1); createFuse(0); createFuse(1);
+createCharger(); createStar(); createLaptop(); createWires(); createFlow();
+void createAxialResistor; void createCap;
+for(let k=0;k<120;k++) stepSeries();
+
+// ============================ STATE & UI ==================================
+const LAYERS = [['power','Power path (discharge)',COL.pwr],['i2c','I2C (internal pull-ups)',COL.scl],['uart','UART (FTDI)',COL.tx],['ntc','DHT22 temperature',COL.ntc],['labels','Labels',0x111827],['laptop','Laptop & USB',0x0b8fd6]];
+const layerOn = Object.fromEntries(LAYERS.map(l=>[l[0],true]));
+document.getElementById('layers').innerHTML = LAYERS.map(([k,n,c])=>`<label class="chk"><input type="checkbox" data-layer="${k}" checked><span class="sw" style="background:#${c.toString(16).padStart(6,'0')}"></span>${n}</label>`).join('');
+document.getElementById('layers').addEventListener('change', e=>{ const k=e.target.dataset.layer; if(!k) return; layerOn[k]=e.target.checked; applyLayers(); });
+function applyLayers(){
+  wires.forEach(w=>w.mesh.visible = layerOn[w.layer]);
+  labels.forEach(s=>s.visible = layerOn.labels && (layerOn.laptop || !isUnder(s,'laptop')));
+  parts.laptop.group.visible = layerOn.laptop;
+  flow.forEach(f=>f.visible = layerOn.power);
+}
+function isUnder(o,id){ let p=o; while(p){ if(p.userData && p.userData.part===id) return true; p=p.parent; } return false; }
+
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('wtable').innerHTML = wires.map(w=>`<tr><td>${esc(w.signal)}</td><td>${esc(w.fromName)}</td><td>${esc(w.toName)}</td><td><span class="sw" style="background:#${w.color.toString(16).padStart(6,'0')};border:1px solid #888"></span> ${esc(w.colorName)}</td></tr>`).join('');
+
+const STEPS = [
+  ['Lay out the base, both breadboards and the star-ground point', ['base','bbA','bbB','star'], []],
+  ['Mount the STM32 Discovery: 3.3 V to the back rail, GND rails to the star', ['stm32'], ['r33','rgnd','rgnd2','rgnd3']],
+  ['Plug both INA219 (A0 bridged on #2) and wire SCL/SDA directly – pull-ups are the STM32 internal ones (GPIO_PULLUP, I2C 100 kHz)', ['ina1','ina2'], ['i1a','i1b','i2a','i2b','v1a','v1b','v2a','v2b']],
+  ['Place each DHT22 against its cell: VCC → 3.3 V, DATA → PA1 (cell 1) / PB0 (cell 2), GND → GND', ['dht1','dht2'], ['t1a','t1b','t1c','t2a','t2b','t2c']],
+  ['Build each load from 2 × 10 Ω 5 W in parallel (5 Ω), mount them on standoffs, then the 3 A fuses and the jumpers J1/J2 – leave J1/J2 OUT', ['load1','load2','fuse1','fuse2','j1','j2'], ['p1c','p1d','p1e','p2c','p2d','p2e']],
+  ['Charge each cell OFF the bench with the simple charger; check 3.0–4.2 V with a multimeter', ['charger'], []],
+  ['Insert the cells (check polarity and fuses), then insert J1 and J2 together to start the simultaneous discharge', ['cell1','cell2','j1','j2'], ['p1a','p1b','p1f','p2a','p2b','p2f']],
+  ['Add the FTDI adapter (PA2 → RXD, PA3 ← TXD, GND) and both USB cables to the laptop', ['ftdi','laptop'], ['u1','u2','u3','usb1','usb2']],
+  ['Stay at the bench. On alarm (LD5 red, V < 3.0 V, I > 1.5 A or T > 45 °C) pull the jumper of that cell', ['stm32','j1','j2'], []],
+];
+document.getElementById('steps').innerHTML = STEPS.map((s,i)=>`<li data-step="${i}">${esc(s[0])}</li>`).join('');
+document.getElementById('steps').addEventListener('click', e=>{ const li=e.target.closest('li'); if(!li) return; const i=+li.dataset.step; state.step = state.step===i ? -1 : i;
+  document.querySelectorAll('#steps li').forEach(x=>x.classList.toggle('on', +x.dataset.step===state.step)); applyDim(); });
+function setOpacity(material, op){ material.transparent = op < 1; material.opacity = op; material.depthWrite = op >= 1; }
+function applyDim(){
+  const on = state.step < 0 ? null : STEPS[state.step];
+  for(const [id,p] of Object.entries(parts)) p.group.traverse(o=>{ if(o.isMesh && !(o.material.map && o.parent===parts.laptop?.group)) setOpacity(o.material, !on || on[1].includes(id) || id==='base' ? 1 : 0.12); });
+  wires.forEach(w=>setOpacity(w.material, !on || on[2].includes(w.id) ? 1 : 0.08));
+}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); for(const t of ['info','wires','steps']) document.getElementById('tab-'+t).hidden = b.dataset.tab!==t; }));
+function showInfo(id){
+  const p = parts[id]; if(!p) return; const i = p.info;
+  document.getElementById('info').innerHTML = `<h1>${esc(i.name)}</h1><dl><dt>Part number</dt><dd>${esc(i.pn)}</dd><dt>Role</dt><dd>${esc(i.role)}</dd><dt>Key specs</dt><dd>${esc(i.specs)}</dd><dt>Connected pins</dt><dd>${esc(i.pins)}</dd></dl>`;
+  document.querySelector('.tabs button[data-tab=info]').click();
+}
+document.getElementById('explode').addEventListener('input', e=>{ state.explode = +e.target.value; for(const p of Object.values(parts)) p.group.position.y = p.baseY + state.explode*p.level*45; rebuildWires(); });
+function setFault(on){
+  state.fault = on; const banner = document.getElementById('banner');
+  const led = parts.cell1.group.userData.led, c = on ? 0xef4444 : 0x22c55e; led.material.color.setHex(c); led.material.emissive.setHex(c);
+  parts.stm32.group.userData.ld5.material.emissiveIntensity = on ? 1.6 : 0.05;
+  if(on){ banner.textContent = state.j1open ? 'Cell 1 ALARM – J1 removed, load disconnected' : 'Cell 1 ALARM (V < 3.0 V) – remove jumper J1'; banner.style.display = 'block'; }
+  else banner.style.display = 'none';
+}
+function setJ1(open){
+  state.j1open = open; const g = parts.j1.group, cap = g.userData.cap;
+  cap.position.set(open ? 10 : 0, open ? g.userData.capY + 10 : g.userData.capY, 0);
+  if(state.fault) setFault(true);
+}
+document.getElementById('fault').addEventListener('click', ()=>setFault(true));
+document.getElementById('pullj1').addEventListener('click', ()=>setJ1(true));
+document.getElementById('rearm').addEventListener('click', ()=>{ setJ1(false); setFault(false); });
+
+// Camera presets with smooth tween
+const PRESETS = { iso:[[-330,430,520],[30,0,-10]], top:[[40,760,140],[40,0,0]], front:[[0,170,640],[20,20,0]], close:[[-10,190,110],[-10,0,-60]] };
+let tween = null;
+function goCam(k){ const [p,t] = PRESETS[k]; tween = { p0:camera.position.clone(), t0:controls.target.clone(), p1:new THREE.Vector3(...p), t1:new THREE.Vector3(...t), s:performance.now() }; }
+document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>goCam(b.dataset.cam)));
+camera.position.set(...PRESETS.iso[0]); controls.target.set(...PRESETS.iso[1]);
+
+// Hover & click picking
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+let hovered = null, downXY = null;
+function pick(e){ const r = canvas.getBoundingClientRect(); mouse.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects([...pickables.filter(m=>m.visible && isVisible(m)), ...wires.filter(w=>w.mesh.visible).map(w=>w.mesh)], false)[0]; return hit ? hit.object : null; }
+function isVisible(o){ while(o){ if(!o.visible) return false; o=o.parent; } return true; }
+function setHover(id){ if(hovered===id) return; if(hovered && parts[hovered]) parts[hovered].group.traverse(o=>{ if(o.isMesh && o.material.emissive && !o.userData.keepEmissive) o.material.emissive.setHex(o.userData.e0 ?? 0); });
+  hovered = id; if(id && parts[id]) parts[id].group.traverse(o=>{ if(o.isMesh && o.material.emissive && o.material.emissiveIntensity<1){ o.userData.e0 = o.material.emissive.getHex(); o.material.emissive.setHex(0x3a3a3a); } }); }
+canvas.addEventListener('pointermove', e=>{ const o = pick(e); if(!o){ setHover(null); tip.style.display='none'; canvas.style.cursor=''; return; }
+  canvas.style.cursor='pointer'; const w = o.userData.wire;
+  tip.textContent = w ? `${w.signal}: ${w.fromName} → ${w.toName}` : parts[o.userData.part].info.name; tip.style.display='block'; tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY+12)+'px';
+  setHover(w ? null : o.userData.part); });
+canvas.addEventListener('pointerdown', e=>{ downXY=[e.clientX,e.clientY]; });
+canvas.addEventListener('pointerup', e=>{ if(!downXY || Math.hypot(e.clientX-downXY[0], e.clientY-downXY[1])>4) return; const o = pick(e); if(o && !o.userData.wire) showInfo(o.userData.part); });
+
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+showInfo('stm32'); applyLayers();
+document.getElementById('load').remove();
+
+// ============================ LOOP ========================================
+const clock = new THREE.Clock(); let dashAcc = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(()=>{
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if(tween){ const k = Math.min((performance.now()-tween.s)/800,1), e = k<0.5 ? 2*k*k : 1-(-2*k+2)**2/2;
+    camera.position.lerpVectors(tween.p0,tween.p1,e); controls.target.lerpVectors(tween.t0,tween.t1,e); if(k>=1) tween=null; }
+  controls.update();
+  if(!reduce){
+    flow.forEach(s=>{ const w = s.userData.w, stop = state.j1open && w.cell===1; s.visible = layerOn.power && !stop && w.mesh.visible;
+      if(!stop){ s.userData.t = (s.userData.t + dt*0.35) % 1; s.position.copy(w.curve.getPointAt(s.userData.t)); } });
+    parts.star.group.userData.spin.rotation.y += dt*1.5;
+  }
+  dashAcc += dt; if(dashAcc > 0.25){ dashAcc = 0; stepSeries(); drawDashboard(); }
+  renderer.render(scene, camera);
+});
+}
+</script>
+</body>
+</html>

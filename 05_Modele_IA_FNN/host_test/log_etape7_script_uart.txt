@@ -1,0 +1,30 @@
+==================================================================
+ VALIDATION FNN INT8 — STM32F407 — SIMULATION PC (pas une validation materielle)
+==================================================================
+Echantillons : 224187 / 224187 ; transfert seul ~4.5 min (+ latence USB-serie par echantillon, a mesurer)
+    20000/224187  divergences=0
+    40000/224187  divergences=0
+    60000/224187  divergences=0
+    80000/224187  divergences=0
+   100000/224187  divergences=0
+   120000/224187  divergences=0
+   140000/224187  divergences=0
+   160000/224187  divergences=0
+   180000/224187  divergences=0
+   200000/224187  divergences=0
+   220000/224187  divergences=0
+
+==================================================================
+ VERDICT
+==================================================================
+Echantillons traites : 224187/224187   (0.7 s)
+Identiques           : 224187
+Divergences          : 0
+Resultat             : REUSSI (bit-exact)  [SIMULATION PC (pas une validation materielle)]
+RMSE SOC (sur 224187 ech.) : 1.119 %  (PC, meme jeu complet : 1,119 %)
+
+Rapport de la carte :
+  T6 (simulation PC : pas de mesure DWT)
+  END_REPORT
+
+Sorties sauvegardees : y_chip_sim.npy

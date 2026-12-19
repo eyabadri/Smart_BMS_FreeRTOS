@@ -1,0 +1,18 @@
+==============================================================
+ Chaine brute : (V,I,T) -> feature_ring -> fnn_int8 vs numpy
+==============================================================
+Echantillons        : 224187   (tampon plein apres 505)
+Etat final tampon   : count=505
+--- Diagnostic features (C vs X_test_norm.bin Python) ---
+  RealV  ecart max 4.768e-07 (i=207457)  codes int8 differents : 0
+  RealI  ecart max 2.384e-07 (i=14863)  codes int8 differents : 0
+  RealT  ecart max 1.192e-07 (i=14)  codes int8 differents : 0
+  AvgV   ecart max 2.027e-06 (i=1334)  codes int8 differents : 0
+  AvgI   ecart max 3.576e-07 (i=2457)  codes int8 differents : 0
+  Echantillons avec >=1 code d'entree different : 0
+--- Sortie SOC int8 vs y_np_int8_ref ---
+Identiques          : 224187
+Divergences         : 0
+Ecart max           : 0 LSB
+Verdict             : REUSSI (bit-exact)
+==============================================================

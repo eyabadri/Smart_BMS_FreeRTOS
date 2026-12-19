@@ -1,0 +1,20 @@
+== T1 : etat apres reset ==
+== T2 : premier echantillon -> moyenne = echantillon ==
+== T3 : remplissage progressif (warm-up) + compteur ==
+    ecart max vs calcul naif : 0.000e+00
+== T4 : bascule exacte a W=505 (le 506e chasse le 1er) ==
+== T5 : echelon -> rampe lineaire sur 505 echantillons ==
+    ecart max rampe (en volts) : 0.000e+00
+== T6 : entree constante longue duree -> moyenne constante ==
+    derive max sur 200 000 echantillons : 0.000e+00 V
+== T7 : reset en cours de route == demarrage a froid (bit-exact) ==
+== T8 : derive numerique sur 2 000 000 echantillons aleatoires ==
+    ecart max features moyennes : 0.000e+00
+== T9 : entree NaN (capteur defaillant) — comportement observe ==
+    AvgV NaN pendant 1010 / 1010 echantillons sains suivants (NaN sorti de la fenetre apres 505)
+    -> EMPOISONNEMENT PERMANENT : seule une remise a zero efface le NaN (sum -= NaN reste NaN)
+
+==============================================================
+ Tests unitaires feature_ring : 13 reussis, 0 echoues
+ Verdict : REUSSI
+==============================================================

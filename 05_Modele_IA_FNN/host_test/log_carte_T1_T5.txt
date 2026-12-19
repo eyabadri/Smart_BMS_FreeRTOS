@@ -1,0 +1,18 @@
+=== FNN SOC INT8 - autotest STM32F407 ===
+SystemCoreClock = 84000000 Hz, FreeRTOS V10.3.1, tick 1000 Hz
+T1 sigmoide (256 logits) : 256/256 identiques, ecart max 0 LSB, 1er divergent -1 -> OK
+T2 chaine brute (vecteurs embarques) : 1200/1200 identiques, ecart max 0 LSB, 1er divergent -1 -> OK
+T3 durees DWT (pendant T2) :
+  feature_ring_update    : n=1200  min 1196  moy 2529  max 2768 cycles  (14.24 / 30.11 / 32.95 us)
+  fnn_int8_inference     : n=1200  min 119226  moy 119345  max 119663 cycles  (1419.36 / 1420.77 / 1424.56 us)
+T4 memoire :
+  pile tache FNN : 1024 mots, marge minimale 823 mots (3292 octets)
+  heap FreeRTOS  : total 15360, libre 9208, minimum jamais atteint 9208 octets
+T5 periodique 100 ms x 300 :
+  periode mesuree        : n=299  min 8400000  moy 8400000  max 8400000 cycles (100000.00 / 100000.00 / 100000.00 us)
+  execution par cycle    : n=300  min 120480  moy 121798  max 121906 cycles  (1434.29 / 1449.98 / 1451.26 us)
+  periode nominale 8400000 cycles ; depassements d'echeance : 0
+T4bis memoire apres T5 :
+  pile tache FNN : 1024 mots, marge minimale 794 mots (3176 octets)
+  heap FreeRTOS  : total 15360, libre 9208, minimum jamais atteint 9208 octets
+READY_STREAM
