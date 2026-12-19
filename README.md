@@ -33,13 +33,59 @@ supervision par heartbeats et chien de garde **IWDG**, télémétrie série vers
 
 ---
 
-## Aperçu du banc
+## 🖼️ Démonstration en conditions réelles
 
-| Modélisation 3D (vue 3/4) | Modélisation 3D (vue de dessus) | Banc réel |
-| :---: | :---: | :---: |
-| <img src="./06_Documentation/images_banc_3d/01b_vue_3-4_banc.png" alt="Vue 3/4 du banc 3D" width="280"/> | <img src="./06_Documentation/images_banc_3d/02b_vue_dessus_banc.png" alt="Vue de dessus du banc 3D" width="280"/> | <img src="./06_Documentation/photos_banc_reel/photo_banc_01.jpg" alt="Photo du banc réel" width="280"/> |
+### Tableau de bord temps réel (vue 3D des cellules + assistant Volta)
+
+<div align="center">
+  <img src="./06_Documentation/apercu_readme/demo_dashboard_vue3d.jpg" alt="Tableau de bord Smart BMS — vue 3D des deux cellules en mode capteurs réels et assistant Volta" width="92%"/>
+  <br/>
+  <sub><em>Capture du tableau de bord pendant la décharge réelle (données INA219 + DHT22 à 10 Hz, estimation SOC FNN INT8 vs Coulomb Counting et assistant Volta).</em></sub>
+</div>
+
+<br/>
+
+### Enregistrement réel de la décharge (41,8 min — 25 102 trames)
+
+<div align="center">
+  <img src="./04_Resultats/banc_reel_decharge_16-12/courbes.png" alt="Courbes réelles de décharge : tension, courant, température et SOC FNN" width="92%"/>
+  <br/>
+  <sub><em>Essai réel du 16/12/2026 : 0 trou &gt; 150 ms, décharge cellule 1 (25,2 min à 0,638 A, 268 mAh), défaut de sous-tension réel détecté et verrouillé.</em></sub>
+</div>
+
+<br/>
+
+### Banc réel & carte STM32 en exécution
+
+| Banc complet au laboratoire | Vue rapprochée & multimètre | Plaque de charges (5 Ω + fusibles) | Carte STM32F411E-DISCO |
+| :---: | :---: | :---: | :---: |
+| <img src="./06_Documentation/photos_banc_reel/photo_banc_03.jpg" alt="Banc réel avec PC et câblage" width="230"/> | <img src="./06_Documentation/photos_banc_reel/photo_banc_01.jpg" alt="Banc réel avec multimètre" width="230"/> | <img src="./06_Documentation/photos_banc_reel/photo_plaque_dessus.jpg" alt="Plaque de charges 5 ohm et porte-fusibles" width="230"/> | <img src="./06_Documentation/apercu_readme/demo_stm32_execution.jpg" alt="STM32F411E-DISCO sous FreeRTOS" width="135"/> |
+
+### Journaux réels : démarrage `FW=RTOS6`, télémétrie & alarme
+
+| Démarrage du firmware (`#INFO`, `mode REAL`) | Logger de décharge (`mode REAL`, `R 5.24 Ω`) |
+| :---: | :---: |
+| <img src="./06_Documentation/apercu_readme/demo_boot_rtos6.jpg" alt="Démarrage FW=RTOS6" width="430"/> | <img src="./06_Documentation/apercu_readme/demo_logger_decharge_reelle.jpg" alt="Logger de décharge réelle" width="430"/> |
+
+| Trames série réelles (`COM9`, 115 200 bauds) | Déclenchement d'alarme (`#ALARM,PULL_J1,33`) |
+| :---: | :---: |
+| <img src="./04_Resultats/terminal_COM9_apres_surchauffe.png" alt="Lecture réelle COM9" width="430"/> | <img src="./06_Documentation/apercu_readme/demo_alarme_defaut_reel.jpg" alt="Alarme défaut réel PULL_J1" width="430"/> |
 
 > **Chiffres clés mesurés sur carte (`#DIAG`, 18/12) :** `18 %` de charge CPU • `71 à 76 µs` de latence acquisition → décision • `61 %` de marge de pile minimale (`T_Super`) • `0` dépassement, `0` queue pleine, `0` trame perdue • `25 102` trames enregistrées en continu sur `41,8 min` (`0` trou > 150 ms).
+
+---
+
+## 🧊 Jumeau 3D du banc d'essai
+
+| Vue 3/4 du banc | Vue de dessus | Cellules 18650 | INA219 (0x40 / 0x41) |
+| :---: | :---: | :---: | :---: |
+| <img src="./06_Documentation/images_banc_3d/01b_vue_3-4_banc.png" alt="Vue 3/4 du banc 3D" width="220"/> | <img src="./06_Documentation/images_banc_3d/02b_vue_dessus_banc.png" alt="Vue de dessus du banc 3D" width="220"/> | <img src="./06_Documentation/images_banc_3d/10_cellules_isole.png" alt="Cellules 18650" width="200"/> | <img src="./06_Documentation/images_banc_3d/11_ina219_isole.png" alt="Modules INA219" width="200"/> |
+
+| Charges 5 Ω | Cavaliers `J1` / `J2` | Fusibles | STM32 & FTDI |
+| :---: | :---: | :---: | :---: |
+| <img src="./06_Documentation/images_banc_3d/12_charges_5ohm_isole.png" alt="Charges 5 ohm" width="200"/> | <img src="./06_Documentation/images_banc_3d/13_cavaliers_J1J2_isole.png" alt="Cavaliers J1 J2" width="200"/> | <img src="./06_Documentation/images_banc_3d/14_fusibles_isole.png" alt="Fusibles" width="200"/> | <img src="./06_Documentation/images_banc_3d/15_stm32_isole.png" alt="Carte STM32" width="200"/> |
+
+<sub>Une maquette 3D interactive est également disponible dans [`06_Documentation/banc_3d_interactif/index.html`](./06_Documentation/banc_3d_interactif/index.html).</sub>
 
 ---
 
@@ -56,7 +102,7 @@ supervision par heartbeats et chien de garde **IWDG**, télémétrie série vers
 | [`03_Tests/`](./03_Tests/) | Banc de test PC FreeRTOS (port POSIX), tests unitaires de la protection, test SWD sur carte |
 | [`04_Resultats/`](./04_Resultats/) | Décharge réelle du 16/12, mesures FreeRTOS sur la carte du 18/12, essai de la carte en simulation du 19/12, trames du banc PC |
 | [`05_Modele_IA_FNN/`](./05_Modele_IA_FNN/) | Modèle FNN INT8, données de validation, scripts et journaux de validation bit-exacte |
-| [`06_Documentation/`](./06_Documentation/) | Architecture FreeRTOS, évaluation du banc réel, cahier des charges, figures, photos, banc 3D |
+| [`06_Documentation/`](./06_Documentation/) | Architecture FreeRTOS, évaluation du banc réel, cahier des charges, figures, photos, banc 3D, captures de démo |
 
 ---
 
@@ -135,8 +181,11 @@ Détails et justification des priorités : [`06_Documentation/ARCHITECTURE_FREER
 > **Sécurité :** Le banc n'a aucun organe de coupure commandé (contrainte du BE : aucun transistor ajouté). En défaut, le firmware verrouille le défaut, fait clignoter `LD3` et envoie `#ALARM,PULL_Jn` : l'opérateur retire le cavalier.
 
 <div align="center">
-  <img src="./06_Documentation/figures_montage/fig2_chemin_puissance.svg" alt="Chemin de puissance" width="48%"/>
+  <img src="./06_Documentation/figures_montage/fig2_chemin_puissance.svg" alt="Chemin de puissance voie 1" width="48%"/>
   <img src="./06_Documentation/figures_montage/fig7_cablage_capteurs.svg" alt="Câblage des capteurs" width="48%"/>
+  <br/>
+  <img src="./06_Documentation/figures_montage/fig5_mesures.svg" alt="Mesures" width="48%"/>
+  <img src="./06_Documentation/figures_montage/fig6_sequence.svg" alt="Séquence de test" width="48%"/>
 </div>
 
 ---
